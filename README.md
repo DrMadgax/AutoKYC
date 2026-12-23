@@ -1,28 +1,35 @@
-# AutoKYC: Real-Time Liveness & ID Card Verification
+# AutoKYC: Real-Time Liveness & Cross-Age ID Verification
 
-A streamlined, high-accuracy Video KYC verification pipeline running locally on RTX 4050 GPU.
+A real-time, edge-deployable Video KYC verification pipeline combining passive spatial-frequency anti-spoofing, active head-turn liveness, and cross-age ID portrait matching.
 
 ## Key Features
-- **Passive Anti-Spoofing**: Powered by your pre-trained Dual-Stream ConvNeXt-Tiny + CBAM model from `D:\NewLivenessDetection` (98.87% validation accuracy, 0.42% ACER). Detects print attacks, screen replays, and 3D masks.
-- **Active Liveness Challenge**: Head pose / yaw response to verify user presence and defeat recorded video playback.
-- **Pre-trained Facial Biometrics**: Deep 128-dimensional face embedding extraction via pre-trained SFace and YuNet (no training required).
-- **ID Card Processing**: Supports manual upload of an ID card image (JPEG, PNG) via a file browser or direct webcam snapshot.
-- **Real-Time Accuracy HUD**: Live liveness gauge, face bounding boxes, side-by-side ID card thumbnail, similarity %, and final verdict card.
+- **Passive Anti-Spoofing**: Powered by a Dual-Stream ConvNeXt-Tiny + CBAM model (spatial RGB + 2D-FFT frequency spectrum) from [Multiclass-Face-Anti-Spoofing](https://github.com/DrMadgax/Multiclass-Face-Anti-Spoofing). Detects print attacks, screen replays, and 3D masks.
+- **Active Liveness Challenge**: Real-time left/right head yaw verification using 5-point YuNet facial landmarks to defeat static photos and pre-recorded video loops.
+- **Cross-Age Facial Biometrics**: 512-d ArcFace ResNet-50 (`w600k_r50.onnx`) paired with Gray-World color constancy, CLAHE contrast restoration, and Umeyama 5-point affine alignment for older/degraded ID photos.
+- **ID Card Processing**: Supports manual upload of an ID card image (`JPEG`, `PNG`, etc.) via file dialog or direct webcam snapshot.
+- **Real-Time HUD**: Live liveness confidence gauge, face bounding boxes, ID portrait thumbnail, active challenge prompt, and final verification verdict card.
+
+## Setup
+
+### 1. Install Dependencies
+```bash
+pip install -r requirements.txt
+```
+
+### 2. Download Pre-Trained ONNX Weights
+Run the helper script to download YuNet, SFace, and ArcFace (`w600k_r50.onnx`) into `weights/`:
+```bash
+python download_weights.py
+```
+
+### 3. Configure the Liveness Checkpoint
+Clone [Multiclass-Face-Anti-Spoofing](https://github.com/DrMadgax/Multiclass-Face-Anti-Spoofing) and update `liveness.project_root` and `liveness.checkpoint_path` in `config.yaml` to point to your local repository and `best_model.pth` checkpoint.
 
 ## How to Run
-
-### 1. Interactive Webcam Demo
-Run the demo with your existing Python environment:
-```powershell
-& "D:\NewLivenessDetection\.venv\Scripts\python.exe" demo.py
+```bash
+python demo.py
 ```
 - Press **`U`** to select an ID card image from your computer.
 - Press **`C`** to capture an ID card held in front of the camera.
-- Follow the on-screen instructions to verify your live face.
-- Press **`R`** to reset for another test.
-
-### 2. Command-Line Verification Tool
-To test and demonstrate accuracy on image pairs directly:
-```powershell
-& "D:\NewLivenessDetection\.venv\Scripts\python.exe" verify_cli.py --live path/to/live_selfie.jpg --id path/to/id_card.jpg
-```
+- Follow the on-screen instructions to complete passive + active liveness and matching.
+- Press **`R`** to reset for another session, or **`Q`** / **`Esc`** to quit.
