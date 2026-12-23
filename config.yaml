@@ -1,0 +1,46 @@
+# AutoKYC Configuration - Streamlined Accuracy Demonstration with Cross-Age ID Support
+
+device: "cuda"  # "cuda" or "cpu"
+
+camera:
+  device_id: 0
+  width: 640
+  height: 480
+  fps: 30
+
+liveness:
+  checkpoint_path: "D:/NewLivenessDetection/checkpoints/backup/dual_stream_cbam/best_model.pth"
+  project_root: "D:/NewLivenessDetection"
+  mode: "dual_stream"
+  backbone: "convnext_tiny"
+  use_cbam: true
+  fusion_type: "concat"
+  num_classes: 5
+  img_size: 224
+  live_threshold: 0.70
+  history_len: 8
+
+active_challenge:
+  enabled: true
+  challenge_type: "turn"
+  timeout_sec: 6.0
+
+recognition:
+  # Model selection: "arcface" (512-d ResNet-50 w600k) or "sface" (128-d)
+  # ArcFace is vastly superior for older ID images and cross-age verification
+  model_type: "arcface"
+  arcface_onnx: "weights/w600k_r50.onnx"
+  sface_onnx: "weights/face_recognition_sface_2021dec.onnx"
+  detector_onnx: "weights/face_detection_yunet_2023mar.onnx"
+  det_confidence_thresh: 0.55
+  det_nms_thresh: 0.30
+  
+  # Cosine threshold for ArcFace w600k
+  # 0.33 is calibrated for robust cross-age matching (FAR < 1e-4)
+  cosine_threshold: 0.33
+  min_match_percentage: 60.0
+
+id_card:
+  min_face_size_px: 40
+  min_blur_score: 20.0
+  margin_ratio: 0.15

@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Model weights (large binary files; download or track with Git LFS)
+weights/*.onnx
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
